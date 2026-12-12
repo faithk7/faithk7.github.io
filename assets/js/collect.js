@@ -62,13 +62,14 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    const setActiveSection = (sectionName) => {
+    const setActiveSection = (sectionName, animate = false) => {
         if (!sections || sections.length === 0) return;
         if (collectionTiles) {
             collectionTiles.classList.toggle('is-stage-active', sectionName === 'stage');
         }
         sections.forEach(section => {
             if (section.dataset.section === sectionName) {
+                section.classList.toggle('is-switching', animate);
                 section.classList.add('active');
             } else {
                 section.classList.remove('active');
@@ -88,7 +89,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 navItem.classList.add('selected');
                 navItem.setAttribute('aria-pressed', 'true');
                 if (sectionName) {
-                    setActiveSection(sectionName);
+                    setActiveSection(sectionName, true);
                 }
             };
 

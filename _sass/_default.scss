@@ -1,13 +1,19 @@
 :root {
     /* Colors */
-    --color-surface: #121212;
-    --color-surface-muted: #2c2c2c;
-    --color-border: #555555; /* Unifying #555, darkgray */
-    --color-text-primary: #dddddd;
-    --color-text-secondary: #f0f0f0;
-    --color-text-muted: #a3a3a3;
-    --color-accent-1: #388dc2; /* Link blue */
-    --color-accent-2: #e093e0; /* Highlight pink/purple */
+    --color-surface: #191918;
+    --color-surface-muted: #222220;
+    --color-border: #41403c;
+    --color-text-primary: #ebe8e1;
+    --color-text-secondary: #dfddd6;
+    --color-text-muted: #aba9a1;
+    --color-accent-1: #82b9d6;
+    --color-accent-2: #e093e0;
+
+    --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-smooth: cubic-bezier(0.65, 0, 0.35, 1);
+    --duration-fast: 160ms;
+    --duration-normal: 240ms;
+    --duration-page: 320ms;
 
     /* Spacing */
     --space-xs: 0.3125rem; /* 5px */
@@ -17,8 +23,8 @@
     --space-xl: 3rem;      /* 48px */
 
     /* Radius */
-    --radius-sm: 5px;
-    --radius-md: 8px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
 
     --paragraphFontSize: 1rem;
     --note-font-size: 1rem;
@@ -30,53 +36,21 @@
     --linkColor: var(--color-accent-1);
     --pageEndMargin: var(--space-md);
     /* Nav Page Vars */
-    --nav-border-color: #ffffff; /* Kept specific for now, or map to text-secondary? Nav uses white */
-    --nav-text-color: #ffffff;
+    --nav-border-color: var(--color-border);
+    --nav-text-color: var(--color-text-muted);
     /* Writing Page Vars */
     --writing-text-primary: var(--color-text-primary);
     --writing-text-secondary: var(--color-text-muted);
     --writing-border-color: var(--color-border);
     --writing-tag-active: #cea2fd;
-    --writing-tag-text: #ffffff;
+    --writing-tag-text: var(--color-text-primary);
     --titleColor: var(--color-text-secondary);
     /* Collect Page Vars */
-    --collect-border-color: #ffffff;
+    --collect-border-color: var(--color-border);
     --collect-text-primary: var(--color-text-primary);
     /* About Page Vars */
     --about-highlight-color: var(--color-accent-2);
-    --about-divider-color: var(--color-border);
-    /* Note Page Vars */
-    --note-text-primary: var(--color-text-primary);
-    --note-text-secondary: #bbbbbb; /* Keep specific for now or map to muted */
-}
-
-:root[data-theme="light"] {
-    --color-surface: #f0f0f0;
-    --color-surface-muted: #e0e0e0; /* Assuming light grey for muted surface */
-    --color-border: #cccccc; /* Light border */
-    --color-text-primary: #000000;
-    --color-text-secondary: #000000;
-    --color-text-muted: #666666;
-    --color-accent-1: #126ba2;
-    --color-accent-2: #9e2f9e;
-
-    --linkColor: var(--color-accent-1);
-    /* Nav Page Vars */
-    --nav-border-color: #000000;
-    --nav-text-color: #000000;
-    /* Writing Page Vars */
-    --writing-text-primary: var(--color-text-primary);
-    --writing-text-secondary: var(--color-text-muted);
-    --writing-border-color: var(--color-border); /* was #666666 */
-    --writing-tag-active: #7b35c1;
-    --writing-tag-text: #000000;
-    --titleColor: var(--color-text-primary);
-    /* Collect Page Vars */
-    --collect-border-color: #000000;
-    --collect-text-primary: var(--color-text-primary);
-    /* About Page Vars */
-    --about-highlight-color: var(--color-accent-2);
-    --about-divider-color: var(--color-text-muted); /* was #666666 */
+    --about-divider-color: var(--color-text-muted);
     /* Note Page Vars */
     --note-text-primary: var(--color-text-primary);
     --note-text-secondary: var(--color-text-muted);
@@ -107,7 +81,56 @@ body {
     color: var(--color-text-secondary);
     font-family: Georgia, 'Times New Roman', Times, serif;
     font-size: 1rem;
-    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    body {
+        transition: background-color 300ms var(--ease-smooth), color 300ms var(--ease-smooth);
+    }
+
+    .l-center {
+        view-transition-name: content;
+        /* Keep the quote clickable where it extends over the right grid column. */
+        z-index: 1;
+        scroll-behavior: smooth;
+    }
+
+    /* Keep the mobile menu and the content behind its backdrop in one snapshot. */
+    @media (max-width: 1032px) {
+        .l-center { view-transition-name: none; }
+        .l-container { view-transition-name: content; }
+    }
+
+    ::view-transition-group(root) {
+        animation-duration: var(--duration-page);
+        animation-timing-function: var(--ease-smooth);
+    }
+
+    ::view-transition-group(content) {
+        animation: none;
+    }
+
+    ::view-transition-old(content),
+    ::view-transition-new(content) {
+        object-fit: none;
+        object-position: left top;
+    }
+
+    ::view-transition-old(content) {
+        animation: content-out var(--duration-fast) var(--ease-smooth) both;
+    }
+
+    ::view-transition-new(content) {
+        animation: content-in var(--duration-normal) ease-out 80ms both;
+    }
+}
+
+@keyframes content-out {
+    to { opacity: 0; }
+}
+
+@keyframes content-in {
+    from { opacity: 0; transform: translateY(4px); }
 }
 
 @media (min-width: 1000px) and (max-width: 1440px) and (orientation: landscape) {
@@ -143,7 +166,6 @@ nav li a {
     min-height: 100vh;
     position: relative;
     overflow: hidden;
-    background-color: var(--color-surface);
 }
 
 @supports (height: 100dvh) {
@@ -152,19 +174,10 @@ nav li a {
     }
 }
 
-:root[data-theme="light"] .l-container {
-    background-color: var(--color-surface);
-}
-
-:root[data-theme="light"] .l-center {
-    background-color: var(--color-surface);
-}
-
 /* for mobile & tablet, to make the main content rendered more by making it display as block */
 @media (max-width: 1032px) {
     .l-container {
         display: block;
-        background-color: var(--color-surface);
     }
 
     .l-left {
@@ -174,17 +187,7 @@ nav li a {
     .l-right {
         width: 0;
     }
-
-    .l-center {
-        background-color: var(--color-surface);
-    }
-
-    .l-grid {
-        height: auto;
-        overflow: visible;
-    }
 }
-
 
 .l-grid {
     padding: var(--space-md);
@@ -192,25 +195,8 @@ nav li a {
     overflow: auto;
 }
 
-.l-left {
-    background-color: var(--color-surface-muted);
-}
-
-.l-center {
-    background-color: var(--color-surface-muted);
-    padding: var(--space-md);
-    scroll-behavior: smooth;
-}
-
 .l-right {
-    background-color: var(--color-surface-muted);
     position: relative;
-}
-
-/* dark mode */
-/* Specific styles for paths with data-theme and svg*/
-:root[data-theme="dark"] a {
-    color: #50b0eb;
 }
 
 path {
@@ -303,29 +289,5 @@ path.st1 {
         stroke: #ffffff;
         stroke-width: 2;
         stroke-miterlimit: 10;
-    }
-}
-
-@keyframes a-underline-text-left-right {
-    0% {
-        background-size: 0% 1px;
-        background-position: 0% 100%;
-    }
-
-    100% {
-        background-size: 100% 1px;
-        background-position: 0% 100%;
-    }
-}
-
-@keyframes a-underline-text-bottom-up {
-    0% {
-        background-size: 100% 1px;
-        background-position: 0% 100%;
-    }
-
-    100% {
-        background-size: 100% 100%;
-        background-position: 100% 0%;
     }
 }

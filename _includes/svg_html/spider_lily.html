@@ -1,0 +1,22 @@
+<svg class="c-index-art" viewBox="0 0 660 736" role="img" aria-label="Spider lily">
+    <defs>
+        <mask id="lily-drawing" mask-type="alpha">
+            <use data-src="/assets/spider-lily.svg#lily" fill="white"/>
+        </mask>
+        <radialGradient id="lily-ink" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="320"
+                        gradientTransform="translate(528 368) scale(1 .82)">
+            <stop stop-color="var(--petal)" stop-opacity="0"/>
+            <stop offset="1" stop-color="var(--petal)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="lily-stem" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="610" y2="735">
+            <stop stop-color="currentColor" stop-opacity="0"/>
+            <stop offset="1" stop-color="currentColor"/>
+        </linearGradient>
+    </defs>
+    <g transform="translate(30 60) scale(.5)" mask="url(#lily-drawing)">
+        <rect x="-100" y="-340" width="1500" height="1700" fill="currentColor"/>
+        <rect x="-100" y="-340" width="1500" height="1700" fill="url(#lily-ink)"/>
+        <rect x="340" y="610" width="205" height="750" fill="url(#lily-stem)"/>
+    </g>
+</svg>
+<noscript><img class="c-index-art" src="/assets/spider-lily.svg" alt="Spider lily"></noscript>

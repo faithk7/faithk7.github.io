@@ -96,88 +96,72 @@ h1.o-name {
 }
 
 .c-quote-container {
-    --quote-reload-size: 1.5rem;
-    --quote-reload-left: 0.5em;
-    --quote-reload-bottom: -1.85rem;
     position: absolute;
     top: 35%;
-    right: var(--space-md);
+    left: calc(100% - 12.5rem - var(--space-md));
     z-index: 200;
-    width: 12.5rem;
-    display: flex;
-    flex-direction: row; /* first line (first column) at leftmost */
-    align-items: flex-end;
-    gap: 0.25rem;
+    width: max-content;
 }
 
-
-.o-quote,
-:root[data-theme="dark"] .o-quote {
+.o-quote {
     font-size: 1rem;
+    line-height: 1.5;
     color: var(--color-text-secondary);
-    text-align: center;
-    writing-mode: vertical-rl; /* vertical layout */
+    writing-mode: vertical-lr;
     text-orientation: upright;
-    max-height: 35%;
+    white-space: pre;
+    text-align: end;
 }
 
-:root[data-theme="light"] .o-quote {
-    color: var(--color-text-secondary);
-}
-
-.o-quote-reload {
-    appearance: none;
-    border: 1px solid currentColor;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    line-height: 1;
-    width: var(--quote-reload-size);
-    height: var(--quote-reload-size);
-    padding: 0 0 0.08rem;
-    border-radius: var(--radius-sm);
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.15s ease-in-out;
-    cursor: pointer;
-    position: absolute;
-    left: var(--quote-reload-left);
-    bottom: var(--quote-reload-bottom);
-    transform: translateX(-50%);
-    user-select: none;
-}
-
-.c-quote-container:hover .o-quote-reload,
-.o-quote-reload:focus-visible {
-    opacity: 1;
-}
-
-
-.c-index-art-container {
-    position: fixed;
-    width: 20vw;
-    max-width: min(min(150px, 15vw), 15vh);
-    bottom: 0;
-    left: 0;
-    z-index: 1000;
-    padding: var(--space-sm);
-    -webkit-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    background: transparent;
-    color: inherit;
-    overflow: visible;
-}
-
-.c-index-art-container object {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
+.o-quote-reload:not([hidden]) {
     display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: var(--space-sm);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text-muted);
+    font: 1.125rem/1 system-ui;
+    cursor: pointer;
+}
+
+.o-quote-reload:hover,
+.o-quote-reload:focus-visible {
+    color: var(--color-text-primary);
+    background-color: var(--color-surface-muted);
+}
+
+@media (hover: hover) {
+    .c-quote-container:not(:hover) .o-quote-reload:not(:focus-visible) {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .o-quote-reload {
+        transition: opacity var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast);
+    }
+}
+
+.c-index-art {
+    --petal: #ed2525;
+    color: var(--color-text-primary);
+    position: fixed;
+    bottom: 0;
+    left: 4px;
+    width: min(18vh, 180px);
+    overflow: visible;
+    user-select: none;
+}
+
+:root[data-theme="light"] .c-index-art {
+    --petal: #d41616;
+}
+
+noscript .c-index-art {
+    filter: invert(1);
 }
 
 @media (max-width: 1032px) {
@@ -185,63 +169,8 @@ h1.o-name {
         font-size: 1rem;
     }
 
-    .c-quote-container {
+    .c-quote-container,
+    .c-index-art {
         display: none;
-    }
-
-    .c-index-art-container {
-        display: none;
-    }
-}
-
-.c-index-art {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    display: block;
-    filter: invert(0);
-    color: var(--color-text-secondary);
-    transition: filter 0.8s ease;
-}
-
-@keyframes bloom-dark {
-    0%   { filter: invert(1); }
-    50%  { filter: invert(1) brightness(0.3) sepia(1) saturate(6) hue-rotate(270deg); }
-    100% { filter: invert(1) brightness(0.2) sepia(1) saturate(12) hue-rotate(320deg); }
-}
-
-@keyframes bloom-light {
-    0%   { filter: invert(0); }
-    50%  { filter: invert(0.3) sepia(1) saturate(8) hue-rotate(270deg); }
-    100% { filter: invert(0.35) sepia(1) saturate(10) hue-rotate(310deg); }
-}
-
-:root[data-theme="dark"] .c-index-art {
-    filter: invert(1);
-    color: var(--color-text-secondary);
-}
-
-:root[data-theme="dark"] .c-index-art-container:hover .c-index-art {
-    filter: invert(1) brightness(0.2) sepia(1) saturate(12) hue-rotate(320deg);
-}
-
-:root[data-theme="light"] .c-index-art {
-    filter: invert(0);
-    color: var(--color-text-secondary);
-}
-
-:root[data-theme="light"] .c-index-art-container:hover .c-index-art {
-    filter: invert(0.35) sepia(1) saturate(10) hue-rotate(310deg);
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .c-index-art {
-        filter: invert(1);
-        color: var(--color-text-secondary);
-    }
-
-    :root:not([data-theme="light"]) .c-index-art-container:hover .c-index-art {
-        filter: invert(1) brightness(0.2) sepia(1) saturate(12) hue-rotate(320deg);
     }
 }

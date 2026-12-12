@@ -1,20 +1,12 @@
-
-:root[data-theme="light"] body {
-    background-color: #ffffff;
-    color: #000000;
-}
-
-:root[data-theme="light"] .l-left,
-:root[data-theme="light"] .l-center,
-:root[data-theme="light"] .l-right,
-:root[data-theme="light"] .c-navbar {
-    background-color: #f0f0f0;
-}
-
-:root[data-theme="light"] .c-line {
-    background-color: #000000;
-}
-
-:root[data-theme="light"] .o-navbar-item a {
-    color: #000000;
+:root[data-theme="light"] {
+    --color-surface: #faf9f6;
+    --color-surface-muted: #f2f0eb;
+    --color-border: #dedbd3;
+    --color-text-primary: #302e2a;
+    --color-text-secondary: #403e39;
+    --color-text-muted: #6e6a62;
+    --color-accent-1: #356783;
+    --color-accent-2: #9e2f9e;
+    --writing-tag-active: #7b35c1;
+    --titleColor: var(--color-text-primary);
 }

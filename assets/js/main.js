@@ -1,8 +1,13 @@
-function applyMode(mode) {
-    document.documentElement.setAttribute('data-theme', mode);
-}
-
 document.addEventListener('DOMContentLoaded', function () {
+    // Browser history doesn't reliably restore the independently scrolling reading column.
+    const column = document.querySelector('.l-center');
+    if (history.state && history.state.readingTop && !location.hash) {
+        column.scrollTo({ top: history.state.readingTop, behavior: 'instant' });
+    }
+    column.addEventListener('scrollend', () => {
+        history.replaceState(Object.assign({}, history.state, { readingTop: column.scrollTop }), '');
+    });
+
     document.querySelectorAll('a[target="_blank"]').forEach((a) => {
         const rel = (a.getAttribute('rel') || '').toLowerCase();
         if (!rel.includes('noopener') || !rel.includes('noreferrer')) {
@@ -13,14 +18,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const toggleButton = document.getElementById('dark-mode-toggle');
     if (toggleButton) {
         toggleButton.addEventListener('click', () => {
-            let currentMode = document.documentElement.getAttribute('data-theme');
-            
-            if (!currentMode) {
-                currentMode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            }
-
+            const currentMode = document.documentElement.dataset.theme;
             const newMode = currentMode === 'light' ? 'dark' : 'light';
-            applyMode(newMode);
+            document.documentElement.dataset.theme = newMode;
             localStorage.setItem('mode', newMode);
         });
     }
@@ -29,29 +29,19 @@ document.addEventListener('DOMContentLoaded', function () {
     const navbar = document.querySelector('.c-navbar');
     
     if (navToggle && navbar) {
-        let overlay = document.querySelector('.c-navbar-overlay');
-        if (!overlay) {
-            overlay = document.createElement('div');
-            overlay.className = 'c-navbar-overlay';
-            document.body.appendChild(overlay);
-            
-            overlay.addEventListener('click', function () {
-                navbar.classList.remove('show');
-            });
+        function setMenuOpen(open) {
+            navbar.classList.toggle('show', open);
+            navToggle.setAttribute('aria-expanded', String(open));
+            if (open) navbar.querySelector('a').focus();
+            else navToggle.focus();
         }
 
-        navToggle.addEventListener('click', function () {
-            const isOpen = navbar.classList.toggle('show');
-            if (navToggle.setAttribute) {
-                navToggle.setAttribute('aria-expanded', String(isOpen));
-            }
+        navToggle.addEventListener('click', () => setMenuOpen(true));
+        navbar.addEventListener('click', () => {
+            if (navbar.classList.contains('show')) setMenuOpen(false);
         });
-
-        navbar.addEventListener('click', function () {
-            navbar.classList.remove('show');
-            if (navToggle.setAttribute) {
-                navToggle.setAttribute('aria-expanded', 'false');
-            }
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && navbar.classList.contains('show')) setMenuOpen(false);
         });
     }
 

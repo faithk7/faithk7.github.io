@@ -38,15 +38,14 @@ head_include: head.html
 </div>
 
 <div class="c-quote-container" data-quote>
-    <div class="o-quote" data-quote-text>死神はリンゴしか食べないから</div>
-    <button class="o-quote-reload" type="button" data-quote-reload>↻</button>
+    <div class="o-quote" lang="ja" aria-live="polite" data-quote-text>死神はリンゴしか食べないから</div>
+    <button class="o-quote-reload" type="button" aria-label="Next quote" data-quote-reload>↻</button>
 </div>
 
-<div class="c-index-art-container">
-    <object data="/assets/spider-lily.svg" type="image/svg+xml" class="c-index-art" aria-label="Spider Lily"></object>
-</div>
+{% include svg_html/spider_lily.html %}
 
 <!-- JavaScript moved to bottom -->
 <script id="quotes-data" type="application/json">{{ site.data.quotes | jsonify }}</script>
 <script type="module" src="/assets/js/index.js" defer></script>
+<script type="module" src="/assets/js/spider-lily.js" defer></script>
 <script type="module" src="https://unpkg.com/open-stories-element@latest" async crossorigin="anonymous"></script>

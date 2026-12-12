@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="expect" href="#site-nav" blocking="render">
+    <style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
     <!-- DNS Prefetch & Preconnect for external resources -->
     <link rel="dns-prefetch" href="https://unpkg.com">
     <link rel="dns-prefetch" href="https://instant.page">
@@ -13,18 +15,18 @@
     <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link rel="preconnect" href="https://bk7.k7m.xyz" crossorigin>
     <link rel="preconnect" href="https://nk7.k7m.xyz" crossorigin>
+    {% if page.url == '/' %}
+    <title>{{ site.title | escape }} | Home</title>
+    {% seo title=false %}
+    {% else %}
     {% seo %}
+    {% endif %}
     {% if page.noindex %}<meta name="robots" content="noindex, follow">{% endif %}
     {% if page.head_include %}
     {% include {{ page.head_include }} %}
     {% endif %}
     <script>
-        (function () {
-            const savedMode = localStorage.getItem('mode');
-            if (savedMode) {
-                document.documentElement.setAttribute('data-theme', savedMode);
-            }
-        })();
+        document.documentElement.dataset.theme = localStorage.getItem('mode') || 'dark';
     </script>
     <link rel="stylesheet" href="{{ '/stylesheets/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     <link id="favicon" rel="icon" href="/assets/site-logo.png" type="image/png">

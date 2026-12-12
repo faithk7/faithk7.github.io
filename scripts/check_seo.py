@@ -57,6 +57,8 @@ def check_site(root):
     assert pages, "Build the site before checking SEO"
     for path in pages:
         page = Page(path.read_text())
+        if path == root / "index.html":
+            assert page.tags["title"] == ["Kai Qu | Home"], "Unexpected homepage title"
         for key in ["title", "description", "canonical", "og:title", "og:url", "og:image", "twitter:card"]:
             assert len(page.tags[key]) == 1 and page.tags[key][0], f"{path}: missing or duplicate {key}"
         assert page.lang, f"{path}: missing HTML language"

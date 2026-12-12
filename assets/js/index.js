@@ -1,8 +1,12 @@
 const statusEl = document.querySelector('[data-status-loading]')
 
-if (!statusEl) {
-    console.warn('[status] Status element not found')
-} else {
+loadStatus()
+
+async function loadStatus() {
+    if (!statusEl) {
+        console.warn('[status] Status element not found')
+        return
+    }
     try {
         statusEl.hidden = false
         const response = await fetch('https://k7y.space/status-quo/index.txt')
@@ -63,12 +67,9 @@ function relativeDate(date) {
     }
 }
 
-const quoteContainer = document.querySelector('[data-quote]')
-if (quoteContainer) {
-    const reloadBtn = quoteContainer.querySelector('[data-quote-reload]')
-    const initialQuoteEl = quoteContainer.querySelector('[data-quote-text]')
-    const theme = initialQuoteEl?.getAttribute('data-theme') ?? ''
-
+const quote = document.querySelector('[data-quote-text]')
+const reloadBtn = document.querySelector('[data-quote-reload]')
+if (quote && reloadBtn) {
     function getEmbeddedQuotes() {
         try {
             const script = document.getElementById('quotes-data')
@@ -80,47 +81,8 @@ if (quoteContainer) {
         }
     }
 
-    function renderVerticalQuote(text) {
-        const lines = String(text).split(/\r?\n/).map(s => s.trim()).filter(Boolean)
-        const btn = reloadBtn
-
-        quoteContainer.querySelectorAll('.o-quote').forEach(el => el.remove())
-
-        for (const line of lines) {
-            const col = document.createElement('div')
-            col.className = 'o-quote'
-            if (theme !== '') col.setAttribute('data-theme', theme)
-            col.textContent = line
-            quoteContainer.insertBefore(col, btn)
-        }
-
-        scheduleReloadButtonAlignment()
-    }
-
-    function alignReloadButton() {
-        if (!reloadBtn) return
-
-        const quoteEls = Array.from(quoteContainer.querySelectorAll('.o-quote'))
-        if (quoteEls.length === 0) return
-
-        const containerRect = quoteContainer.getBoundingClientRect()
-        const leftmostQuote = quoteEls.reduce((leftmost, quoteEl) => {
-            return quoteEl.getBoundingClientRect().left < leftmost.getBoundingClientRect().left
-                ? quoteEl
-                : leftmost
-        })
-        const quoteRect = leftmostQuote.getBoundingClientRect()
-        const leftmostCenter = quoteRect.left - containerRect.left + quoteRect.width / 2
-
-        quoteContainer.style.setProperty('--quote-reload-left', `${leftmostCenter}px`)
-    }
-
-    function scheduleReloadButtonAlignment() {
-        requestAnimationFrame(alignReloadButton)
-    }
-
     const quotes = getEmbeddedQuotes()
-    let lastIndex = -1
+    let lastIndex = quotes.findIndex(q => q.text.trim() === quote.textContent.trim())
     let remainingIndices = []
 
     function refillRemainingIndices() {
@@ -152,31 +114,28 @@ if (quoteContainer) {
         return idx
     }
 
-    function reloadQuote() {
-        const idx = pickRandomIndex()
-        if (idx >= 0) {
-            renderVerticalQuote(quotes[idx].text)
-        }
-    }
+    refillRemainingIndices()
+    remainingIndices = remainingIndices.filter(i => i !== lastIndex)
+    reloadBtn.hidden = quotes.length < 2
 
-    if (initialQuoteEl && initialQuoteEl.textContent) {
-        const initialText = initialQuoteEl.textContent.trim()
-        const initialIdx = quotes.findIndex(q => q.text.trim() === initialText)
-        if (initialIdx !== -1) {
-            lastIndex = initialIdx
-            // Initialize remaining indices and exclude the already displayed quote
-            remainingIndices = Array.from({ length: quotes.length }, (_, i) => i)
-                .filter(i => i !== initialIdx)
-            // Shuffle the remaining indices
-            for (let i = remainingIndices.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1))
-                ;[remainingIndices[i], remainingIndices[j]] = [remainingIndices[j], remainingIndices[i]]
-            }
+    reloadBtn.addEventListener('click', () => {
+        if (quotes.length < 2) return
+        if (!quote.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            quote.textContent = quotes[pickRandomIndex()].text
+            return
         }
-        renderVerticalQuote(initialQuoteEl.textContent)
-    }
 
-    if (reloadBtn) reloadBtn.addEventListener('click', reloadQuote)
-    window.addEventListener('resize', scheduleReloadButtonAlignment)
-    document.fonts?.ready?.then(scheduleReloadButtonAlignment)
+        quote.getAnimations().forEach(animation => animation.cancel())
+        reloadBtn.animate({ transform: ['rotate(0)', 'rotate(1turn)'] }, {
+            duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+        })
+        const exit = quote.animate({ opacity: [1, 0] }, { duration: 120, easing: 'ease-in', fill: 'forwards' })
+        exit.onfinish = () => {
+            exit.cancel()
+            quote.textContent = quotes[pickRandomIndex()].text
+            quote.animate({ opacity: [0, 1], transform: ['translateY(4px)', 'none'] }, {
+                duration: 240, easing: 'ease-out'
+            })
+        }
+    })
 }

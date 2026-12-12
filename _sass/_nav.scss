@@ -26,50 +26,57 @@
     color: var(--nav-text-color);
 }
 
-.c-line {
-    width: 0.125rem;
-    height: 6.25rem;
-    background-color: var(--nav-border-color);
-    margin-bottom: var(--space-md);
-}
-
 .o-navbar-item {
+    position: relative;
     margin: var(--space-sm) 0;
 }
 
-.c-navbar-items {
+.o-navbar-item:first-child {
+    margin-top: 0;
 }
 
-.o-navbar-item:nth-of-type(1) {
-    margin-top: 0rem;
+.o-navbar-item:last-child {
+    margin-bottom: 0;
 }
 
-.o-navbar-item:nth-last-of-type(1) {
-    margin-bottom: 0rem;
-}
-
-.o-navbar-item > a:not(.o-setting-icon) {
+.o-navbar-item > a {
     color: var(--nav-text-color);
-    text-decoration: none;
-    background-image: linear-gradient(to right, var(--nav-text-color), var(--nav-text-color));
-    background-size: 0% 0.125rem;
-    background-repeat: no-repeat;
-    background-position: 0% 100%;
-    transition: color 0.3s;
     font-size: 0.8rem;
 }
 
-.o-navbar-item > a:not(.o-setting-icon):hover {
-    animation: a-underline-text-left-right 0.5s forwards;
+.o-navbar-item > a:hover,
+.o-navbar-item > a:focus-visible,
+.o-navbar-item.is-active > a {
+    color: var(--color-text-primary);
 }
 
-.o-navbar-item.is-active > a:not(.o-setting-icon) {
-    background-size: 100% 1px;
-    animation: none;
+.o-navbar-item.is-active::before {
+    content: "";
+    position: absolute;
+    left: calc(-1 * var(--space-sm) - 2px);
+    top: 50%;
+    margin-top: -7px;
+    width: 3px;
+    height: 14px;
+    border-radius: 3px;
+    background-color: var(--color-text-primary);
 }
 
-.o-navbar-item.is-active > a:not(.o-setting-icon):hover {
-    animation: none;
+@media (prefers-reduced-motion: no-preference) {
+    .o-navbar-item > a {
+        transition: color var(--duration-fast) var(--ease-fluid);
+    }
+}
+
+@media (min-width: 1033px) and (prefers-reduced-motion: no-preference) {
+    .o-navbar-item.is-active::before {
+        view-transition-name: nav-marker;
+    }
+
+    ::view-transition-group(nav-marker) {
+        animation-duration: 300ms;
+        animation-timing-function: var(--ease-smooth);
+    }
 }
 
 #dark-mode-toggle {
@@ -78,7 +85,6 @@
     padding: 0;
     background-color: transparent;
     border: none;
-    outline: none;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -120,25 +126,39 @@ a.o-setting-icon svg {
 
 @media (max-width: 1032px) {
     .c-navbar {
-        display: none;
-        width: 100%;
+        position: fixed;
+        inset: 0;
+        max-height: none;
+        width: auto;
+        background-color: rgba(25, 25, 24, 0.84);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        z-index: 1000;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
     }
 
     .c-navbar.show {
-        display: block;
-        position: fixed;
-        top: 0;
-        right: 0;
-        height: 100%;
-        width: 100%;
-        background-color: rgba(18, 18, 18, 0.4);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        z-index: 1000;
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
     }
 
-    :root[data-theme="light"] .c-navbar.show {
-        background-color: rgba(240, 240, 240, 0.4);
+    :root[data-theme="light"] .c-navbar {
+        background-color: rgba(250, 249, 246, 0.88);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .c-navbar,
+        .c-navbar-icon {
+            transition: opacity var(--duration-normal) var(--ease-fluid);
+        }
+
+        .c-navbar:not(.show),
+        .c-navbar.show + .c-navbar-icon {
+            transition-property: opacity, visibility;
+        }
     }
 
     .c-navbar-icon {
@@ -148,14 +168,14 @@ a.o-setting-icon svg {
         position: fixed;
         top: 12px;
         right: 12px;
-        z-index: 1001;
+        z-index: 999;
         cursor: pointer;
         align-items: center;
         justify-content: center;
-        color: #ffffff;
+        color: var(--color-text-primary);
         background-color: var(--color-surface);
         border: none;
-        border-radius: 10px;
+        border-radius: var(--radius-md);
     }
 
     .c-navbar-icon svg {
@@ -179,10 +199,6 @@ a.o-setting-icon svg {
         gap: var(--space-sm);
     }
 
-    .c-navbar.show ~ .c-navbar-actions {
-        display: none;
-    }
-
     .c-navbar-items {
         padding-left: 10px;
         border-left: 1px solid var(--nav-border-color);
@@ -193,27 +209,15 @@ a.o-setting-icon svg {
         margin-bottom: var(--space-sm);
     }
 
-    .o-navbar-item > a:not(.o-setting-icon) {
+    .o-navbar-item > a {
         padding: var(--space-xs) 0;
         line-height: 1;
         display: inline-block;
     }
 
     .c-navbar.show + .c-navbar-icon {
-        display: none;
-    }
-}
-
-.c-navbar-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.25);
-    z-index: 900;
-}
-
-@media (max-width: 1032px) {
-    .c-navbar.show ~ .c-navbar-overlay {
-        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
     }
 }
